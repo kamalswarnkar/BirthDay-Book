@@ -25,6 +25,68 @@
   let lastWheel = 0;
   let hintTimer = null;
   let statsRevealed = false;
+  let audioCtx = null;
+
+  /* ============================================================
+     PAGE-TURN SOUND EFFECT (Web Audio API — no external files)
+     ============================================================ */
+  function playPageTurnSound() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      var ctx = audioCtx;
+      var duration = 0.35;
+      var sampleRate = ctx.sampleRate;
+      var bufLen = Math.floor(sampleRate * duration);
+      var buf = ctx.createBuffer(1, bufLen, sampleRate);
+      var data = buf.getChannelData(0);
+
+      // Generate shaped noise that mimics paper rustling
+      for (var i = 0; i < bufLen; i++) {
+        var t = i / sampleRate;
+        // Envelope: fast attack, quick decay, slight sustain, fade out
+        var env;
+        if (t < 0.02) {
+          env = t / 0.02;                          // attack
+        } else if (t < 0.08) {
+          env = 1.0 - (t - 0.02) / 0.06 * 0.4;   // initial decay
+        } else if (t < 0.2) {
+          env = 0.6 - (t - 0.08) / 0.12 * 0.25;  // sustain/rustle
+        } else {
+          env = 0.35 * (1 - (t - 0.2) / (duration - 0.2)); // fade out
+        }
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      // Bandpass filter to make it sound like paper, not static
+      var bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2800;
+      bp.Q.value = 0.6;
+
+      // Highpass to remove low rumble
+      var hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 600;
+
+      var gain = ctx.createGain();
+      gain.gain.value = 0.18;
+
+      src.connect(bp);
+      bp.connect(hp);
+      hp.connect(gain);
+      gain.connect(ctx.destination);
+
+      src.start();
+    } catch (e) {
+      // Audio not supported — fail silently
+    }
+  }
 
   /* ============================================================
      DOM
@@ -96,6 +158,7 @@
 
     animating = true;
     hideHint();
+    playPageTurnSound();
 
     var el = pages[currentPage - 1];
     el.classList.add('turning');
@@ -125,6 +188,7 @@
     }
 
     animating = true;
+    playPageTurnSound();
 
     var el = pages[currentPage - 2];
     el.style.zIndex = TOTAL_PAGES + 20;

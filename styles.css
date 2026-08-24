@@ -82,28 +82,29 @@ img { max-width: 100%; height: auto; display: block; }
   font-family: var(--f-impact);
   font-size: 0.85rem;
   letter-spacing: 0.2em;
-  color: var(--parchment-500);
+  color: #4a4a4a;
   display: flex;
   align-items: center;
   gap: 0.2rem;
   user-select: none;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-  opacity: 0.65;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  opacity: 0.8;
 }
 
 .page-label {
   font-size: 0.6rem;
-  opacity: 0.5;
+  opacity: 0.6;
   margin-right: 0.3rem;
   letter-spacing: 0.3em;
+  color: #555;
 }
 
 .page-current {
-  color: var(--gold);
+  color: #333;
   font-size: 1.05rem;
 }
 
-.page-sep { opacity: 0.4; }
+.page-sep { opacity: 0.5; color: #555; }
 
 /* ================================================================
    NAVIGATION ARROWS (Desktop only)
